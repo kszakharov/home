@@ -18,17 +18,41 @@
   register: common_netplan_files
 
 - name: Move files to backup directory except config.yaml
-  command: mv "{{ item.path }}" /etc/netplan/backup/
+  command: mv -n "{{ item.path }}" /etc/netplan/backup/
   when: item.path != "/etc/netplan/config.yaml"
   loop: "{{ common_netplan_files.files }}"
 
-- name: Configure network settings using Netplan
+- name: Check if Netplan config will change
   template:
     src: netplan_config.yaml.j2
     dest: "/etc/netplan/config.yaml"
     mode: '600'
-  notify:
-    - Apply netplan network configuration
+  check_mode: true
+  register: netplan_check
+
+- name: Backup existing Netplan configs and apply changes
+  when: netplan_check.changed
+  block:
+
+    - name: Check existing config.yaml stats
+      stat:
+        path: /etc/netplan/config.yaml
+      register: current_config
+
+    - name: Copy config.yaml to backup with mtime
+      when: current_config.stat.exists
+      copy:
+        src: /etc/netplan/config.yaml
+        dest: "/etc/netplan/backup/config.yaml.{{ '%Y%m%dT%H%M%S' | strftime(current_config.stat.mtime) }}"
+        remote_src: true
+
+    - name: Configure network settings using Netplan
+      template:
+        src: netplan_config.yaml.j2
+        dest: "/etc/netplan/config.yaml"
+        mode: '0600'
+      notify:
+        - Apply netplan network configuration
 
 - name: Disable legacy (conflicting) network management services
   systemd_service:
