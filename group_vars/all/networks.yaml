@@ -6,13 +6,13 @@ network_settings:
     subnet: 10.0.0.0/24
     cidr: /24
     dns: "{{ dns }}"
-    domain: home
+    domain: home.zakharov.one
   home_wifi:
     network: home
     gateway: 10.0.0.1
     cidr: /24
     dns: "{{ dns }}"
-    domain: home
+    domain: home.zakharov.one
     ssid: Wi-Fi2
     password: !vault |
       $ANSIBLE_VAULT;1.1;AES256
@@ -41,4 +41,4 @@ network_settings:
     gateway: 10.20.0.1
     cidr: /24
     dns: "{{ dns }}"
-    domain: home
+    domain: home.zakharov.one

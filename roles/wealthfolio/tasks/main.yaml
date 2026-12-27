@@ -16,11 +16,11 @@
     volumes:
       - /data/wealthfolio:/data
     labels:
-      reproxy.server: "wealthfolio.home"
+      reproxy.server: "wealthfolio.{{ network_settings.home.domain }}"
       reproxy.route: "^/(.*)"
       reproxy.timeout: "5m"
     env:
       WF_DB_PATH: "/data/wealthfolio.db"
       WF_SECRET_KEY: "{{ wf_secret_key }}"
       WF_AUTH_PASSWORD_HASH: "{{ wf_auth_password_hash }}"
-      WF_CORS_ALLOW_ORIGINS: "http://wealthfolio.home"
+      WF_CORS_ALLOW_ORIGINS: "http://wealthfolio.{{ network_settings.home.domain }}"

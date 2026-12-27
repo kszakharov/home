@@ -1,6 +1,6 @@
 $TTL 1H
-@  1D  IN  SOA  ns01  home. (
-                      2024053101  ; serial
+@  1D  IN  SOA  ns01  hostmaster (
+                      2026122701  ; serial
                       5H          ; refresh
                       10M         ; retry
                       1W          ; expire

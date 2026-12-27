@@ -24,7 +24,7 @@
       PGID: "{{ autouser.uid | string }}"
       UMASK: "007"
     labels:
-      reproxy.server: "ha.home"
+      reproxy.server: "ha.{{ network_settings.home.domain }}"
       reproxy.route: "^/(.*)"
       reproxy.port: "8123"
       reproxy.keep-host: "yes"
