@@ -7,17 +7,14 @@
     group: "1000"
     mode: "0775"
 
-- name: Create gitea-runner files if missing
+- name: Create gitea-runner config.yaml if missing
   copy:
     content: ""
-    dest: "{{ item }}"
+    dest: /data/gitea-runner/config.yaml
     owner: "1000"
     group: "1000"
     mode: "0644"
     force: false
-  loop:
-    - /data/gitea-runner/config.yaml
-    - /data/gitea-runner/.runner
 
 - name: Copy Docker-in-Docker daemon.json configuration
   template:
@@ -42,8 +39,6 @@
     volumes:
       - /data/gitea-runner/data:/data
       - /data/gitea-runner/config.yaml:/config.yaml
-      - /data/gitea-runner/.runner:/.runner
-      # - /data/gitea-runner/daemon.json:/home/rootless/.config/docker/daemon.json:ro
       - /data/gitea-runner/daemon.json:/etc/docker/daemon.json:ro
 
     env:
@@ -51,7 +46,7 @@
       DOCKERD_ROOTLESS_ROOTLESSKIT_NET: slirp4netns
       DOCKERD_ROOTLESS_ROOTLESSKIT_MTU: "65520"
       CONFIG_FILE: /config.yaml
-      GITEA_INSTANCE_URL: "http://helium/gitea"
+      GITEA_INSTANCE_URL: "http://git.{{ network_settings.home.domain }}/"
       GITEA_RUNNER_REGISTRATION_TOKEN: "{{ gitea_runner_registration_token }}"
       GITEA_RUNNER_NAME: "{{ ansible_host }}"
       GITEA_RUNNER_LABELS: "{{ ansible_facts.lsb.id | lower }}-latest:docker://node:lts-bookworm"

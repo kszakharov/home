@@ -1,6 +1,6 @@
 $TTL 1H
 @  1D  IN  SOA  ns01  hostmaster (
-                      2026122701  ; serial
+                      2026122801  ; serial
                       5H          ; refresh
                       10M         ; retry
                       1W          ; expire
@@ -20,6 +20,7 @@ mongo       IN  CNAME  helium
 zabbix      IN  CNAME  helium
 ha          IN  CNAME  helium
 wealthfolio IN  CNAME  helium
+git         IN  CNAME  helium
 
 ; PTR records for DNS-SD
 _dns-sd._udp  IN  PTR  db._dns-sd._udp.0.0.0.10.in-addr.arpa.

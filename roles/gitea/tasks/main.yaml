@@ -25,8 +25,11 @@
       - "8080:3000"
       - "2222:2222"
     labels:
+      reproxy.server: "git.{{ network_settings.home.domain }},git"
+      reproxy.route: "^/(.*)"
       reproxy.port: "3000"
     env:
-      GITEA__server__ROOT_URL: "http://helium/gitea"
+      GITEA__server__ROOT_URL: "http://git.{{ network_settings.home.domain }}/"
+      GITEA__server__SSH_DOMAIN: "git.{{ network_settings.home.domain }}"
       GITEA__repository__ENABLE_PUSH_CREATE_USER: "true"
       GITEA__cron.update_mirrors__SCHEDULE: "@midnight"
