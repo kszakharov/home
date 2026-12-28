@@ -25,7 +25,7 @@
     dns_servers:
       - "{{ dns }}"
     dns_search_domains:
-      - home
+      - home.zakharov.one
     command:
       - "--web.external-url=http://{{ ansible_facts['hostname'] }}/prometheus/"
       - "--web.route-prefix=/"

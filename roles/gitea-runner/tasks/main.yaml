@@ -38,7 +38,7 @@
     dns_servers:
       - "{{ dns }}"
     dns_search_domains:
-      - home
+      - home.zakharov.one
     volumes:
       - /data/gitea-runner/data:/data
       - /data/gitea-runner/config.yaml:/config.yaml

@@ -11,7 +11,7 @@
     dns_servers:
       - "{{ dns }}"
     dns_search_domains:
-      - home
+      - home.zakharov.one
     env:
       ZBX_SERVER_HOST: "helium"
       DB_SERVER_HOST: "helium"

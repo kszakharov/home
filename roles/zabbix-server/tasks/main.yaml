@@ -19,7 +19,7 @@
     dns_servers:
       - "{{ dns }}"
     dns_search_domains:
-      - home
+      - home.zakharov.one
     env:
       DB_SERVER_HOST: "helium"
       POSTGRES_USER: "{{ postgresql.user }}"

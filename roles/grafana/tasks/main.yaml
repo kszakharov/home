@@ -19,7 +19,7 @@
     dns_servers:
       - "{{ dns }}"
     dns_search_domains:
-      - home
+      - home.zakharov.one
     env:
       GF_SERVER_ROOT_URL: "http://{{ ansible_facts['hostname'] }}/grafana"
   notify: Restart reproxy

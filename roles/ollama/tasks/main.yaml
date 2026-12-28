@@ -42,6 +42,6 @@
     ports:
       - 11111:8080
     env:
-      WEBUI_URL: "http:/{{ ansible_host }}/chat/"
+      WEBUI_URL: "http://{{ ansible_host }}/chat/"
     labels:
       reproxy.route: ^/chat/(.*)
