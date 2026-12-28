@@ -101,6 +101,7 @@ exit
     set interfaces ethernet eth1 address 10.0.1.1/24
     set protocols static route 10.0.0.0/24 next-hop 10.0.1.2
     set service dhcp-server shared-network-name DHCP authoritative disable
+    set service dhcp-server shared-network-name DHCP subnet 10.0.1.0/24 default-router 10.0.1.1
     set service dhcp-server shared-network-name DHCP subnet 10.0.1.0/24 dns-server 10.0.0.53
     set service dhcp-server shared-network-name DHCP subnet 10.0.1.0/24 dns-server 8.8.8.8
     set service dhcp-server shared-network-name DHCP subnet 10.0.1.0/24 lease 86400
@@ -109,6 +110,9 @@ exit
     # MGMT interface
     set interfaces ethernet eth4 address 192.168.1.1/24
     ```
+
+> [!NOTE]
+> The `domain-name` option does not work for the downstream router. Don't rely on it to hand out a search domain.
 
 4. Connect `eth0` to the Internet and `eth1` to the downstream router's WAN interface
 
