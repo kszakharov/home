@@ -13,7 +13,7 @@
 - name: Start AdGuard Home container
   docker_container:
     name: adguardhome
-    image: adguard/adguardhome
+    image: adguard/adguardhome:v1.0.3
     state: started
     restart_policy: unless-stopped
     etc_hosts:
