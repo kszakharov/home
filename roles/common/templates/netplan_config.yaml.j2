@@ -6,6 +6,8 @@ network:
       match:
         macaddress: {{ networks.home.mac }}
       set-name: {{ networks.home.dev }}
+      accept-ra: false
+      link-local: []
       addresses:
 {% for address in networks.home.addresses %}
         - {{ address }}{{ network_settings.home.cidr }}
@@ -28,6 +30,8 @@ network:
       # match:
       #   macaddress: {{ networks.home_wifi.mac }}
       # set-name: {{ networks.home_wifi.dev }}
+      accept-ra: false
+      link-local: []
       addresses:
 {% for address in networks.home_wifi.addresses %}
         - {{ address }}{{ network_settings.home_wifi.cidr }}
