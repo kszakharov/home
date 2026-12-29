@@ -1,12 +1,12 @@
 network:
   version: 2
-{% if networks.home is defined  %}
+{% if networks.home is defined %}
   ethernets:
     {{ networks.home.dev }}:
       match:
         macaddress: {{ networks.home.mac }}
       set-name: {{ networks.home.dev }}
-      addresses: 
+      addresses:
 {% for address in networks.home.addresses %}
         - {{ address }}{{ network_settings.home.cidr }}
 {% endfor %}
@@ -19,7 +19,7 @@ network:
         - to: default
           via: {{ networks.home.gateway | default(network_settings.home.gateway) }}
 {% endif %}
-{% if networks.home_wifi is defined  %}
+{% if networks.home_wifi is defined %}
   wifis:
     {{ networks.home_wifi.dev }}:
       # TODO: Renaming the WiFi interface would be beneficial, but it's not currently supported.
@@ -28,7 +28,7 @@ network:
       # match:
       #   macaddress: {{ networks.home_wifi.mac }}
       # set-name: {{ networks.home_wifi.dev }}
-      addresses: 
+      addresses:
 {% for address in networks.home_wifi.addresses %}
         - {{ address }}{{ network_settings.home_wifi.cidr }}
 {% endfor %}
@@ -44,7 +44,7 @@ network:
         - to: default
           via: {{ networks.home_wifi.gateway | default(network_settings.home_wifi.gateway) }}
 {% endif %}
-{% if networks.cloud is defined  %}
+{% if networks.cloud is defined %}
   ethernets:
     {{ networks.cloud.dev }}:
       match:
