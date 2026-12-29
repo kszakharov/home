@@ -16,7 +16,7 @@ window.addEventListener('error', function (e) {
 });
 
 function updateServerStatus() {
-    for (const server of ["helium", "neon", "xenon"]) {
+    for (const server of ["helium", "neon", "xenon", "radon"]) {
         fetch(`http://${server}/status`)
             .then(response => {
                 if (!response.ok) {

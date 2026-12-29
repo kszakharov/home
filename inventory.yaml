@@ -54,6 +54,21 @@ servers:
             64623965306266376633333662373438316633336532616338343030346133366366663966393835
             6435336264633565656662353138656362346661386230326136
           dev: wg0
+    radon:
+      vm:
+        hypervisor: helium
+        cpus: 4
+        ram_gb: 4
+        disk_gb: 10
+      os_codename: resolute
+      apt_repo_arch: amd64
+      networks:
+        home:
+          network: home
+          mac: '52:54:00:52:6e:00'
+          addresses:
+            - 10.0.0.106
+          dev: home
 
 storages:
   hosts:

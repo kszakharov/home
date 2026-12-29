@@ -65,3 +65,5 @@
   roles:
     - role: wireguard-client
       tags: wireguard-client
+- name: Deploy radon-specific components
+  hosts: radon

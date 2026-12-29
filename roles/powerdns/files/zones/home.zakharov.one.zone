@@ -1,6 +1,6 @@
 $TTL 1H
 @  1D  IN  SOA  ns01  hostmaster (
-                      2026122801  ; serial
+                      2026122802  ; serial
                       5H          ; refresh
                       10M         ; retry
                       1W          ; expire
@@ -14,6 +14,7 @@ neon     IN  A  10.0.0.102
 argon    IN  A  10.0.0.103
 krypton  IN  A  10.0.1.1
 xenon    IN  A  10.10.0.105
+radon    IN  A  10.0.0.106
 
 home        IN  CNAME  helium
 mongo       IN  CNAME  helium
