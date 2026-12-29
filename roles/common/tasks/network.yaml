@@ -31,6 +31,8 @@
     removes: "{{ item.path }}"
   when: item.path != common_netplan_config_path
   loop: "{{ common_netplan_files.files }}"
+  loop_control:
+    label: "{{ item.path }}"
 
 - name: Check if Netplan config will change
   template:
