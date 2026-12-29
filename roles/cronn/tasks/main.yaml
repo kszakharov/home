@@ -75,6 +75,7 @@
       TIME_ZONE: "{{ timezone }}"
       APP_UID: "{{ autouser.uid | string }}"
       CRONN_WEB_ENABLED: "true"
+      CRONN_WEB_DISABLE_COMMAND_EDIT: "true"
       CRONN_WEB_BASE_URL: "/cronn"
       CRONN_WEB_DB_PATH: "/srv/db/cronn.db"
       CRONN_WEB_HOSTNAME: "{{ inventory_hostname }}"
