@@ -3,6 +3,11 @@
   timezone:
     name: "{{ timezone }}"
 
+- name: Update cache on Debian/Ubuntu
+  apt:
+    update_cache: true
+    cache_valid_time: 3600
+
 - name: Install essential system packages
   package:
     name: "{{ common_packages }}"
