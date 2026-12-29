@@ -4,6 +4,15 @@
   tags:
     - dependencies
 
+- name: Select users for this host
+  set_fact:
+    common_host_users: >-
+      {{
+        users | selectattr('active') | selectattr('hosts', 'undefined') | list
+        +
+        users | selectattr('active') | selectattr('hosts', 'defined') | selectattr('hosts', 'contains', inventory_hostname) | list
+      }}
+
 - name: Create and configure users
   user:
     name: "{{ item.username }}"
@@ -12,8 +21,7 @@
     groups: "{{ item.groups }}"
     append: true
     shell: "{{ item.shell | default(omit) }}"
-  with_items: "{{ users }}"
-  when: item.active
+  with_items: "{{ common_host_users }}"
   loop_control:
     label: "{{ item.username }}"
 
@@ -24,7 +32,7 @@
     commands: "ALL"
     nopassword: true
     state: "{{ 'present' if item.sudo else 'absent' }}"
-  with_items: "{{ users }}"
+  with_items: "{{ common_host_users }}"
   loop_control:
     label: "{{ item.username }}"
 
@@ -37,9 +45,8 @@
     marker: "# {mark} ANSIBLE BASH PROMPT"
     block: |
       PS1='\[\e]0;\u@\h: \w\a\]${debian_chroot:+($debian_chroot)}\[\e[32m\]\u@\h\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\$ '
-  with_items: "{{ users }}"
+  with_items: "{{ common_host_users }}"
   when:
-    - item.active
     - item.shell is defined
     - item.shell == "/bin/bash"
   loop_control:
@@ -51,8 +58,8 @@
     key: "{{ item.public_key }}"
     state: present
     exclusive: true
-  with_items: "{{ users }}"
-  when: item.active
+  with_items: "{{ common_host_users }}"
+  when: item.public_key is defined
   loop_control:
     label: "{{ item.username }}"
 
@@ -63,7 +70,7 @@
     owner: "{{ item.username }}"
     group: "{{ item.username }}"
     mode: "0600"
-  with_items: "{{ users }}"
+  with_items: "{{ common_host_users }}"
   when: item.private_key is defined
   loop_control:
     label: "{{ item.username }}"
