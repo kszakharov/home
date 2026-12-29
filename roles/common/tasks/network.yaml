@@ -65,6 +65,11 @@
       notify:
         - Apply netplan network configuration
 
+- name: Gather service facts
+  service_facts:
+  tags:
+    - dependencies
+
 - name: Disable legacy (conflicting) network management services
   systemd_service:
     name: "{{ item }}"
@@ -75,4 +80,5 @@
     - dhcpcd
     - networking
     - wpa_supplicant
+  when: "item ~ '.service' in ansible_facts.services"
   tags: dependencies
