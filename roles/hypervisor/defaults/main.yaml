@@ -1,0 +1,42 @@
+---
+hypervisor_base_dir: /data/vms
+hypervisor_image_dir: "{{ hypervisor_base_dir }}/isos"
+hypervisor_disk_dir: "{{ hypervisor_base_dir }}/disks"
+hypervisor_seed_dir: "{{ hypervisor_base_dir }}/seeds"
+
+hypervisor_vm: "{{ hostvars[hypervisor_guest].vm }}"
+hypervisor_image_url: https://cloud-images.ubuntu.com/{{ hostvars[hypervisor_guest].os_codename }}/current
+hypervisor_image_name: "{{ hostvars[hypervisor_guest].os_codename }}-server-cloudimg-{{ hostvars[hypervisor_guest].apt_repo_arch }}.img"
+
+hypervisor_disk_path: "{{ hypervisor_disk_dir }}/{{ hypervisor_guest }}.qcow2"
+hypervisor_guest_seed_dir: "{{ hypervisor_seed_dir }}/{{ hypervisor_guest }}"
+hypervisor_seed_iso: "{{ hypervisor_seed_dir }}/{{ hypervisor_guest }}.iso"
+
+hypervisor_net: "{{ hostvars[hypervisor_guest].networks.home }}"
+
+hypervisor_meta_data:
+  instance-id: "{{ hypervisor_guest }}"
+  local-hostname: "{{ hypervisor_guest }}"
+
+hypervisor_user_data:
+  hostname: "{{ hypervisor_guest }}"
+  fqdn: "{{ hypervisor_guest }}.{{ network_settings.home.domain }}"
+  ssh_pwauth: false
+  users: "{{ hypervisor_cloud_users }}"
+
+hypervisor_network_config:
+  version: 2
+  ethernets:
+    home:
+      match:
+        macaddress: "{{ hypervisor_net.mac }}"
+      set-name: "{{ hypervisor_net.dev }}"
+      addresses: "{{ hypervisor_net.addresses | map('regex_replace', '$', network_settings.home.cidr) | list }}"
+      nameservers:
+        addresses:
+          - "{{ hypervisor_net.dns | default(network_settings.home.dns) }}"
+        search:
+          - "{{ hypervisor_net.domain | default(network_settings.home.domain) }}"
+      routes:
+        - to: default
+          via: "{{ hypervisor_net.gateway | default(network_settings.home.gateway) }}"

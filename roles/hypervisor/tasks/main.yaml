@@ -1,0 +1,77 @@
+---
+- name: Check for KVM and the network bridge
+  stat:
+    path: "{{ item }}"
+  register: hypervisor_requirements
+  loop:
+    - /dev/kvm
+    - /sys/class/net/{{ networks.home.bridge }}/bridge
+
+- name: Fail if the host is not ready for virtual machines
+  assert:
+    that: hypervisor_requirements.results | map(attribute='stat.exists') is all
+    fail_msg: >-
+      Enable VT-x / AMD-V in the BIOS (/dev/kvm) and run the common role on
+      this host first (bridge {{ networks.home.bridge }})
+
+- name: Create VM storage directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ autouser.name }}"
+    group: "{{ autouser.name }}"
+    mode: '0775'
+  loop:
+    - "{{ hypervisor_image_dir }}"
+    - "{{ hypervisor_disk_dir }}"
+    - "{{ hypervisor_seed_dir }}"
+
+- name: Install virtualization packages
+  package:
+    name:
+      - cloud-image-utils
+      - libvirt-clients
+      - libvirt-daemon-system
+      - python3-libvirt
+      - python3-lxml
+      - qemu-system-x86
+      - qemu-utils
+      - virtinst
+    state: present
+  tags: dependencies
+
+- name: Enable libvirt
+  systemd_service:
+    name: libvirtd
+    state: started
+    enabled: true
+    daemon_reload: true
+
+# Its DNS server competes for port 53 with PowerDNS dnsdist, VMs use the bridge
+- name: Remove the default libvirt network
+  community.libvirt.virt_net:
+    name: default
+    state: absent
+
+# Docker drops forwarded packets, and that includes bridged VM traffic
+- name: Install the bridge forwarding unit
+  copy:
+    src: vm-bridge-forward@.service
+    dest: /etc/systemd/system/vm-bridge-forward@.service
+    mode: "0644"
+
+- name: Allow bridged traffic through the Docker firewall
+  systemd_service:
+    name: vm-bridge-forward@{{ networks.home.bridge }}.service
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Create the virtual machines of this host
+  include_tasks: create.yaml
+  loop: "{{ groups['servers'] }}"
+  loop_control:
+    loop_var: hypervisor_guest
+  when:
+    - hostvars[hypervisor_guest].vm is defined
+    - hostvars[hypervisor_guest].vm.hypervisor == inventory_hostname

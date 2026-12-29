@@ -1,0 +1,12 @@
+[Unit]
+Description=Let bridged VM traffic on %i pass the Docker FORWARD filter
+After=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'iptables -C DOCKER-USER -i %i -o %i -j ACCEPT 2>/dev/null || iptables -I DOCKER-USER -i %i -o %i -j ACCEPT'
+
+[Install]
+WantedBy=docker.service

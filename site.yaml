@@ -53,6 +53,8 @@
       tags: gitea-runner
     - role: wealthfolio
       tags: wealthfolio
+    - role: hypervisor
+      tags: hypervisor
 - name: Deploy neon-specific components
   hosts: neon
   roles:

@@ -12,6 +12,7 @@ servers:
             - 10.0.0.101
             - "{{ dns }}"
           dev: home
+          bridge: br-home
     neon:
       os_codename: trixie
       apt_repo_arch: arm64

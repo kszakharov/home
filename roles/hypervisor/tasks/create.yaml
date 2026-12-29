@@ -1,0 +1,106 @@
+---
+- name: Check whether the VM is already defined ({{ hypervisor_guest }})
+  stat:
+    path: /etc/libvirt/qemu/{{ hypervisor_guest }}.xml
+  register: hypervisor_definition
+
+- name: Create the VM ({{ hypervisor_guest }})
+  when: not hypervisor_definition.stat.exists
+  block:
+    - name: Download the cloud image
+      get_url:
+        url: "{{ hypervisor_image_url }}/{{ hypervisor_image_name }}"
+        dest: "{{ hypervisor_image_dir }}/{{ hypervisor_image_name }}"
+        checksum: "sha256:{{ hypervisor_image_url }}/SHA256SUMS"
+        force: false
+        mode: "0644"
+
+    - name: Create the disk from the cloud image
+      shell: |
+        set -e
+        qemu-img convert -c -O qcow2 {{ hypervisor_image_dir }}/{{ hypervisor_image_name }} {{ hypervisor_disk_path }}.tmp
+        qemu-img resize {{ hypervisor_disk_path }}.tmp {{ hypervisor_vm.disk_gb }}G
+        mv {{ hypervisor_disk_path }}.tmp {{ hypervisor_disk_path }}
+      args:
+        creates: "{{ hypervisor_disk_path }}"
+
+    # Only public fields are picked, private keys never reach the guest
+    - name: Reset the cloud-init user list
+      set_fact:
+        hypervisor_cloud_users: []
+
+    - name: Collect the cloud-init users
+      set_fact:
+        hypervisor_cloud_users: >-
+          {{ hypervisor_cloud_users + [{
+            'name': item.username,
+            'gecos': item.comment,
+            'uid': item.uid | int,
+            'sudo': 'ALL=(ALL) NOPASSWD:ALL' if item.sudo else false,
+            'ssh_authorized_keys': [item.public_key],
+          }
+          | combine({'shell': item.shell} if item.shell is defined else {})
+          ] }}
+      loop: "{{ hostvars[hypervisor_guest].users }}"
+      loop_control:
+        label: "{{ item.username }}"
+      when: item.active
+
+    - name: Create the cloud-init directory
+      file:
+        path: "{{ hypervisor_guest_seed_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Write the cloud-init files
+      copy:
+        content: "{{ item.content }}"
+        dest: "{{ hypervisor_guest_seed_dir }}/{{ item.name }}"
+        mode: "0644"
+      loop:
+        - name: user-data
+          content: "#cloud-config\n{{ hypervisor_user_data | to_nice_yaml(indent=2, sort_keys=False) }}"
+        - name: meta-data
+          content: "{{ hypervisor_meta_data | to_nice_yaml(indent=2, sort_keys=False) }}"
+        - name: network-config
+          content: "{{ hypervisor_network_config | to_nice_yaml(indent=2, sort_keys=False) }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: hypervisor_seed_files
+
+    - name: Build the cloud-init seed image
+      command: >-
+        cloud-localds --network-config={{ hypervisor_guest_seed_dir }}/network-config
+        {{ hypervisor_seed_iso }} {{ hypervisor_guest_seed_dir }}/user-data {{ hypervisor_guest_seed_dir }}/meta-data
+      when: hypervisor_seed_files.changed
+      changed_when: true
+
+    - name: Define and start the VM
+      command:
+        argv:
+          - virt-install
+          - --name={{ hypervisor_guest }}
+          - --memory={{ hypervisor_vm.ram_gb * 1024 }}
+          - --vcpus={{ hypervisor_vm.cpus }}
+          - --cpu=host-passthrough
+          - --disk=path={{ hypervisor_disk_path }},bus=virtio
+          - --disk=path={{ hypervisor_seed_iso }},device=cdrom
+          - --network=bridge={{ networks.home.bridge }},model=virtio,mac={{ hypervisor_net.mac }}
+          - --osinfo=detect=on,require=off
+          - --graphics=none
+          - --import
+          - --noautoconsole
+      changed_when: true
+
+- name: Keep the VM running and start it on boot ({{ hypervisor_guest }})
+  community.libvirt.virt:
+    name: "{{ hypervisor_guest }}"
+    state: running
+    autostart: true
+
+- name: Wait for SSH ({{ hypervisor_guest }})
+  wait_for:
+    host: "{{ hypervisor_net.addresses[0] }}"
+    port: 22
+    search_regex: OpenSSH
+    timeout: 300

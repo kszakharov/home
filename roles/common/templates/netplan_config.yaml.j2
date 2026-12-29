@@ -6,6 +6,17 @@ network:
       match:
         macaddress: {{ networks.home.mac }}
       set-name: {{ networks.home.dev }}
+{% if networks.home.bridge is defined %}
+      link-local: []
+  # The addresses and routes below belong to the bridge, the NIC is only its port
+  bridges:
+    {{ networks.home.bridge }}:
+      interfaces: [{{ networks.home.dev }}]
+      macaddress: "{{ networks.home.mac }}"
+      parameters:
+        stp: false
+        forward-delay: 0
+{% endif %}
       accept-ra: false
       link-local: []
       addresses:
