@@ -6,7 +6,7 @@
 
 ```mermaid
 graph TD
-    internet{{<center>internet</center>}}
+    internet@{ shape: cloud, label: "<b>Internet</b>" }
     krypton[<center>EdgeRouter<br>10.0.1.1/24</center>]
     router[<center>10.0.1.2/24<br>router<br>10.0.0.0/24</center>]
     helium(<center>helium<br>10.0.0.101</center>)
