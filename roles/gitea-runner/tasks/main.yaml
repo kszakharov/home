@@ -40,7 +40,6 @@
       - /data/gitea-runner/data:/data
       - /data/gitea-runner/config.yaml:/config.yaml
       - /data/gitea-runner/daemon.json:/etc/docker/daemon.json:ro
-
     env:
       DOCKER_HOST: unix:///var/run/user/1000/docker.sock
       DOCKERD_ROOTLESS_ROOTLESSKIT_NET: slirp4netns
@@ -49,4 +48,8 @@
       GITEA_INSTANCE_URL: "http://git.{{ network_settings.home.domain }}/"
       GITEA_RUNNER_REGISTRATION_TOKEN: "{{ gitea_runner_registration_token }}"
       GITEA_RUNNER_NAME: "{{ ansible_host }}"
-      GITEA_RUNNER_LABELS: "{{ ansible_facts.lsb.id | lower }}-latest:docker://node:lts-bookworm"
+      # macos-latest is only a placeholder: it maps to the Linux image so jobs
+      # targeting it don't wait in the queue forever. It does not run macOS.
+      GITEA_RUNNER_LABELS: "\
+        ubuntu-latest:docker://catthehacker/ubuntu:act-26.04,\
+        macos-latest:docker://catthehacker/ubuntu:act-26.04"
