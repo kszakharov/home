@@ -41,8 +41,10 @@ users:
   - username: "kostianoid"
     comment: Kostianoid
     uid: 1101
+    shell: /bin/bash
     groups:
     sudo: false
+    public_key: "{{ (users | selectattr('username', 'equalto', 'kszakharov') | map(attribute='public_key') | first) }}"
     active: true
     hosts:
       - radon
