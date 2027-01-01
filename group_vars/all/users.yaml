@@ -8,7 +8,6 @@ users:
     comment: Home Automation User
     uid: "{{ autouser.uid }}"
     groups:
-      - kvm
     sudo: false
     public_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIGSLqQDxSB0UAL8+uZSDf17F4B7zQC4TIztjx3ng4bE
     private_key: !vault |
