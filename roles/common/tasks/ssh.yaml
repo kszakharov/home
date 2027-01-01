@@ -1,0 +1,16 @@
+---
+- name: Find existing SSH config files in /etc/ssh/sshd_config.d/
+  find:
+    paths: /etc/ssh/sshd_config.d/
+    patterns: "*.conf"
+  register: common_sshd_config_files
+
+- name: Ensure SSH drop-in configs are readable
+  file:
+    path: "{{ item.path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ common_sshd_config_files.files }}"
+  loop_control:
+    label: "{{ item.path }}"

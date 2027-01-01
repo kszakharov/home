@@ -10,3 +10,6 @@
 
 - name: Include network configuration tasks
   include_tasks: network.yaml
+
+- name: Include SSH configuration tasks
+  include_tasks: ssh.yaml
