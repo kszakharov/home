@@ -57,7 +57,6 @@
     user: "{{ item.username }}"
     key: "{{ item.public_key }}"
     state: present
-    exclusive: true
   with_items: "{{ common_host_users }}"
   when: item.public_key is defined
   loop_control:
